@@ -1,29 +1,16 @@
-# Basim Valima Invitation — Final Four-Screen Navigation
+# Basim Malik Valima Invitation Website
 
-This package preserves the existing invitation design, video playback speed, soundtrack, controls, and venue button.
+This is the complete GitHub Pages website package.
 
-## Main navigation stops
-- Original TAP TO OPEN frame: 0.1 seconds
-- Bismillah and Quranic verse: 9 seconds
-- Complete invitation wording (Mr. & Mrs. Akhlaq): 23 seconds
-- Muhammad Basim Malik with Areeba Ahsan: 28 seconds
-- Final event details and venue: 34.5 seconds
+## Publish / update
+Upload the **contents of this folder** into the root of the `valima` GitHub repository, replacing the existing files and keeping the `assets` folder intact.
 
-The four main invitation screens are the Bismillah, invitation wording, couple names, and final event details. The TAP TO OPEN frame remains available as the opening screen.
+The website uses:
+- `assets/invitation.mp4` — the supplied vertical invitation video
+- `assets/background-music.mp3` — background music
+- `assets/whatsapp-thumbnail.webp` — WhatsApp/social preview image
+- `assets/opening-screen.jpg` — the first-frame poster shown before the invitation is opened
 
-## Fixed venue destination
-The Google Maps directions destination is fixed to the coordinates supplied by the user:
-24.9252367, 67.1145927
-The guest's current location is used only as the route starting point by Google Maps.
+The visible `TAP TO OPEN` artwork in the video is the clickable opening target. The venue link becomes clickable only after the red venue button appears with the Bismillah scene.
 
-## Social preview
-The WhatsApp/Open Graph image is `assets/whatsapp-thumbnail.webp` and displays the corrected name, Muhammad Basim Malik.
-
-## Publish
-1. Extract this ZIP.
-2. Upload the contents of `basim-valima-github` to the root of the existing GitHub `valima` repository.
-3. Replace `index.html` and the existing files inside `assets`.
-4. Commit the changes and wait for GitHub Pages to publish.
-
-
-Latest update: replace the repository contents with this package. The invitation video and WhatsApp thumbnail have been refreshed; navigation points are 00:06, 00:21, 00:26, and 00:33. The separate TAP TO OPEN overlay has been removed and autoplay is attempted on page load. Some browsers may still block background audio until the visitor interacts.
+Navigation screen timings in the supplied video: Bismillah at 7 seconds, Mr & Mrs at 22 seconds, groom and bride names at 26 seconds, and final event details at 34 seconds. The opening TAP TO OPEN artwork is not a navigation stop.
