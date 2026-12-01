@@ -29,12 +29,15 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#f7eddf}
 video{display:block;width:100%;height:100%;object-fit:contain;background:#f7eddf}
 /* The complete opening stage is tappable, so guests do not need to hit a tiny hotspot. */
 .stage{cursor:pointer}
-/* Invisible map target aligned to the red View Venue Location graphic in the supplied video. */
-.venue-link{position:absolute;z-index:4;left:29%;top:71.3%;width:42%;height:8.1%;border:0;background:transparent;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .18s ease}
-.venue-link.is-visible{opacity:1;pointer-events:auto}
-.control{position:absolute;z-index:5;border:1px solid #5b4b5288;background:#faf2e5e8;color:#5c684f;border-radius:999px;min-width:42px;height:42px;padding:0 13px;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 10px #0002;transition:opacity .2s ease}
+/* Invisible map target precisely covers the red View Venue Location button in the video.
+   The artwork sits in the lower part of the 9:16 frame (about 83–89% down). */
+.venue-link{position:absolute;z-index:6;left:25%;top:81.5%;width:50%;height:9%;border:0;background:transparent;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .18s ease}
+.venue-link.is-visible{opacity:0.001;pointer-events:auto}
+.control{position:absolute;z-index:7;border:1px solid #5b4b5288;background:#faf2e5e8;color:#5c684f;border-radius:999px;min-width:42px;height:42px;padding:0 13px;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 10px #0002;transition:opacity .2s ease}
 .nav-control{bottom:max(16px,env(safe-area-inset-bottom));width:44px;min-width:44px;height:44px;padding:0;font-size:25px;opacity:0;pointer-events:none}
 .stage.is-started .nav-control{opacity:1;pointer-events:auto}
+.nav-control:disabled{opacity:.38!important;pointer-events:none;cursor:default;box-shadow:none}
+#next.is-last{width:58px;min-width:58px;padding:0 8px;font-family:Georgia,serif;font-size:11px;font-weight:600;letter-spacing:.08em}
 #back{left:max(16px,env(safe-area-inset-left))}
 #next{right:max(16px,env(safe-area-inset-right))}
 </style></head>
@@ -44,7 +47,7 @@ video{display:block;width:100%;height:100%;object-fit:contain;background:#f7eddf
     <video id="invitation" muted playsinline webkit-playsinline preload="auto">
       <source src="assets/invitation.mp4" type="video/mp4">Your browser does not support video playback.
     </video>
-    <a class="venue-link" id="venueLink" href="https://www.google.com/maps/dir/?api=1&destination=The+Continental+Luxury+Banquet%2C+Gulistan-e-Johar%2C+Karachi" target="_blank" rel="noopener" aria-label="View The Continental Luxury Banquet on Google Maps"></a>
+    <a class="venue-link" id="venueLink" href="https://www.google.com/maps/place//@24.925103,67.1132263,19z/data=!4m14!1m13!4m12!1m5!1m1!1s0x0:0x6ea2a421b6ed087b!2m2!1d67.1144445!2d24.9251111!1m5!1m1!1s0x0:0x6ea2a421b6ed087b!2m2!1d67.1144445!2d24.9251111?entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener" aria-label="View The Continental Luxury Banquet on Google Maps"></a>
   </div>
   <audio id="music" src="assets/background-music.mp3" preload="auto" loop></audio>
   <button class="control nav-control" id="back" type="button" aria-label="Previous invitation page">‹</button>
@@ -58,8 +61,9 @@ const venueLink=document.getElementById('venueLink');
 let started=false;
 video.muted=true;
 function updateVenueLink(){
-  // Activate the red venue button only once the Bismillah scene begins at 7 seconds.
-  venueLink.classList.toggle('is-visible',started && video.currentTime>=7);
+  // The red venue artwork appears with Bismillah at 7 seconds. The transparent
+  // hit area is aligned to the artwork and opens the exact venue pin supplied by the host.
+  venueLink.classList.toggle('is-visible',started && video.currentTime>=6.8);
 }
 function startInvitation(){
   if(started)return;
@@ -76,6 +80,7 @@ function startInvitation(){
   if(videoAttempt && typeof videoAttempt.catch==='function')videoAttempt.catch(()=>{});
   if(musicAttempt && typeof musicAttempt.catch==='function')musicAttempt.catch(()=>{});
   updateVenueLink();
+  updateNavigation();
 }
 // Any tap anywhere on the full invitation stage opens it, not only a small button hotspot.
 stage.addEventListener('click',event=>{
@@ -83,31 +88,49 @@ stage.addEventListener('click',event=>{
   if(event.target.closest('a,button'))return;
   startInvitation();
 });
-video.addEventListener('timeupdate',updateVenueLink);
-video.addEventListener('seeked',updateVenueLink);
-video.addEventListener('loadedmetadata',updateVenueLink);
+video.addEventListener('timeupdate',()=>{updateVenueLink();updateNavigation();});
+video.addEventListener('seeked',()=>{updateVenueLink();updateNavigation();});
+video.addEventListener('loadedmetadata',()=>{updateVenueLink();updateNavigation();});
 // Starts of the four complete invitation screens in the supplied video: Bismillah 7s, Mr & Mrs 22s, names 26s, final details 34s.
 const pageTimes=[7,22,26,34];
-let currentPage=0,navLock=false;
+let navLock=false;
+const backButton=document.getElementById('back');
+const nextButton=document.getElementById('next');
 function pageFromTime(){
-  if(!Number.isFinite(video.currentTime))return currentPage;
-  let p=-1;
+  if(!Number.isFinite(video.currentTime))return 0;
+  let p=0;
   for(let i=0;i<pageTimes.length;i++)if(video.currentTime>=pageTimes[i]-0.35)p=i;
   return p;
 }
+function updateNavigation(){
+  if(!started)return;
+  const page=pageFromTime();
+  const atFirst=page===0;
+  const atLast=page===pageTimes.length-1;
+  backButton.disabled=atFirst;
+  backButton.setAttribute('aria-label',atFirst?'Beginning of invitation':'Previous invitation page');
+  nextButton.disabled=atLast;
+  nextButton.classList.toggle('is-last',atLast);
+  nextButton.textContent=atLast?'END':'›';
+  nextButton.setAttribute('aria-label',atLast?'End of invitation':'Next invitation page');
+}
 function goPage(direction){
-  if(!started){startInvitation();}
+  if(!started){startInvitation();return;}
   if(navLock)return;
+  const current=pageFromTime();
+  const target=current+direction;
+  // Do not seek to the same timestamp at either end. This prevents the flash
+  // that used to happen when guests pressed Next on the final screen.
+  if(target<0||target>=pageTimes.length){updateNavigation();return;}
   navLock=true;
-  currentPage=pageFromTime();
-  currentPage=Math.max(0,Math.min(pageTimes.length-1,currentPage+direction));
-  video.currentTime=pageTimes[currentPage];
+  video.currentTime=pageTimes[target];
   if(video.paused)video.play().catch(()=>{});
   updateVenueLink();
+  updateNavigation();
   setTimeout(()=>{navLock=false},500);
 }
-document.getElementById('back').addEventListener('click',()=>goPage(-1));
-document.getElementById('next').addEventListener('click',()=>goPage(1));
+backButton.addEventListener('click',()=>goPage(-1));
+nextButton.addEventListener('click',()=>goPage(1));
 let wheelTotal=0,wheelTimer=null;
 stage.addEventListener('wheel',e=>{
   if(e.target.closest('button,a'))return;
