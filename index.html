@@ -1,31 +1,25 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta property="og:type" content="website">
-<meta property="og:title" content="Valima Invitation of Muhammad Basim Malik">
-<meta property="og:description" content="You are warmly invited to celebrate the Valima of Muhammad Basim Malik.">
-<meta property="og:image" content="https://basimmalik.github.io/valima/assets/whatsapp-thumbnail.png">
-<meta property="og:url" content="https://basimmalik.github.io/valima/">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://basimmalik.github.io/valima/assets/whatsapp-thumbnail.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7eddf">
-<meta name="description" content="You are warmly invited to the Valima celebration of Basim Malik. Open the invitation for the ceremony details and venue.">
+<meta name="description" content="You are warmly invited to the Valima celebration of Muhammad Basim Malik. Open the invitation for the ceremony details and venue.">
 <link rel="canonical" href="https://basimmalik.github.io/valima/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://basimmalik.github.io/valima/">
-<meta property="og:title" content="Valima Invitation of Basim Malik">
-<meta property="og:description" content="You are warmly invited to celebrate the Valima of Basim Malik. Tap to open the invitation and view the event details.">
-<meta property="og:image" content="https://basimmalik.github.io/valima/assets/whatsapp-thumbnail.jpg">
-<meta property="og:image:secure_url" content="https://basimmalik.github.io/valima/assets/whatsapp-thumbnail.jpg">
-<meta property="og:image:type" content="image/jpeg">
+<meta property="og:title" content="Valima Invitation of Muhammad Basim Malik">
+<meta property="og:description" content="You are warmly invited to celebrate the Valima of Muhammad Basim Malik. Tap to open the invitation and view the event details.">
+<meta property="og:image" content="https://basimmalik.github.io/valima/assets/whatsapp-thumbnail.webp">
+<meta property="og:image:secure_url" content="https://basimmalik.github.io/valima/assets/whatsapp-thumbnail.webp">
+<meta property="og:image:type" content="image/webp">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
-<meta property="og:image:alt" content="Valima Invitation of Basim Malik">
+<meta property="og:image:alt" content="Valima Invitation of Muhammad Basim Malik">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Valima Invitation of Basim Malik">
-<meta name="twitter:description" content="You are warmly invited to celebrate the Valima of Basim Malik.">
-<meta name="twitter:image" content="https://basimmalik.github.io/valima/assets/whatsapp-thumbnail.jpg">
-<title>Valima Invitation of Basim Malik</title>
+<meta name="twitter:title" content="Valima Invitation of Muhammad Basim Malik">
+<meta name="twitter:description" content="You are warmly invited to celebrate the Valima of Muhammad Basim Malik.">
+<meta name="twitter:image" content="https://basimmalik.github.io/valima/assets/whatsapp-thumbnail.webp">
+<title>Valima Invitation of Muhammad Basim Malik</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#f7eddf}
 .stage{position:relative;width:100vw;height:100dvh;display:grid;place-items:center;overflow:hidden;background:#f7eddf}
@@ -50,7 +44,7 @@ video{display:block;height:100%;width:100%;object-fit:contain;background:#f7eddf
 <button class="control nav-control" id="back" type="button" aria-label="Previous invitation page">‹</button>
 <button class="control nav-control" id="next" type="button" aria-label="Next invitation page">›</button>
 <button class="tap-open" id="open" type="button" aria-label="Tap to open invitation"></button>
-<a class="venue-link" href="https://www.google.com/maps/dir/?api=1&destination=24.9252367%2C67.1145927&destination_place_id=ChIJ8_AVleA5sz4RZhMYBKMQL-U" target="_blank" rel="noopener" aria-label="View The Continental Luxury Banquet on Google Maps"></a>
+<a class="venue-link" href="https://www.google.com/maps/dir/?api=1&destination=24.9252367%2C67.1145927" target="_blank" rel="noopener" aria-label="View The Continental Luxury Banquet on Google Maps"></a>
 </main><script>
 const video=document.getElementById('invitation'),music=document.getElementById('music');
 const play=document.getElementById('play'),sound=document.getElementById('sound');let started=false;
@@ -68,10 +62,8 @@ play.addEventListener('click',async()=>{if(!started)return start();if(video.paus
 video.addEventListener('play',()=>{play.textContent='Ⅱ';play.setAttribute('aria-label','Pause invitation')});
 video.addEventListener('pause',()=>{play.textContent='▶';play.setAttribute('aria-label','Play invitation')});
 sound.addEventListener('click',async()=>{if(!started)await start();music.muted=!music.muted;sound.textContent=music.muted?'×':'♪';sound.setAttribute('aria-label',music.muted?'Unmute music':'Mute music')});
-// Navigation points are chosen at complete visual sections in the supplied 39.7s video.
-// 0s = TAP TO OPEN, 8.8s = Bismillah/verse, 27.5s = full invitation wording,
-// 32s = couple names, 36s = final event and venue details.
-const pageTimes=[0.1,8.8,27.5,32,36];
+// Navigation stops: TAP TO OPEN, Bismillah (9s), complete invitation (23s), couple names (28s), and final event details (34.5s).
+const pageTimes=[0.1,9,23,28,34.5];
 let currentPage=0,navLock=false;
 function pageFromTime(){if(!Number.isFinite(video.currentTime))return currentPage;let p=0;for(let i=0;i<pageTimes.length;i++){if(video.currentTime>=pageTimes[i]-0.35)p=i;}return p;}
 function goPage(direction){if(!started)return;if(navLock)return;navLock=true;currentPage=pageFromTime();currentPage=Math.max(0,Math.min(pageTimes.length-1,currentPage+direction));video.currentTime=pageTimes[currentPage];if(video.paused)video.play().catch(()=>{});setTimeout(()=>{navLock=false},500);}
