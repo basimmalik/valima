@@ -61,19 +61,19 @@ const venueLink=document.getElementById('venueLink');
 let started=false;
 video.muted=true;
 function updateVenueLink(){
-  // The red venue artwork appears with Bismillah at 7 seconds. The transparent
-  // hit area is aligned to the artwork and opens the exact venue pin supplied by the host.
-  venueLink.classList.toggle('is-visible',started && video.currentTime>=6.8);
+  // The red venue artwork first appears with the Bismillah scene at about 3 seconds.
+  // Keep the transparent hit area inactive on the TAP TO OPEN cover.
+  venueLink.classList.toggle('is-visible',started && video.currentTime>=3.0);
 }
 function startInvitation(){
   if(started)return;
   started=true;
   stage.classList.add('is-started');
   video.muted=true;
-  // The opening screen is the video's true first frame. On the first full-screen tap,
-  // jump directly to the Bismillah screen and start both media elements in this gesture.
-  try{video.currentTime=7;}catch(error){
-    video.addEventListener('loadedmetadata',()=>{video.currentTime=7;},{once:true});
+  // Start at the actual first frame. This preserves the short TAP TO OPEN cover
+  // and lets the complete Bismillah animation play from its first animated frame.
+  try{video.currentTime=0;}catch(error){
+    video.addEventListener('loadedmetadata',()=>{video.currentTime=0;},{once:true});
   }
   const videoAttempt=video.play();
   const musicAttempt=music.play();
@@ -91,8 +91,11 @@ stage.addEventListener('click',event=>{
 video.addEventListener('timeupdate',()=>{updateVenueLink();updateNavigation();});
 video.addEventListener('seeked',()=>{updateVenueLink();updateNavigation();});
 video.addEventListener('loadedmetadata',()=>{updateVenueLink();updateNavigation();});
-// Starts of the four complete invitation screens in the supplied video: Bismillah 7s, Mr & Mrs 22s, names 26s, final details 34s.
-const pageTimes=[7,22,26,34];
+// Verified against the supplied 35.37-second MP4 frame-by-frame:
+// Bismillah animation begins ~3s; Mr & Mrs title animation ~15s;
+// groom & bride names begin ~25s; final event card begins ~29s.
+// Navigation seeks to the START of each animation, never to a mid-animation frame.
+const pageTimes=[3,15,25,29];
 let navLock=false;
 const backButton=document.getElementById('back');
 const nextButton=document.getElementById('next');
