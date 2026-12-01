@@ -9,8 +9,8 @@
 <meta property="og:url" content="https://basimmalik.github.io/valima/">
 <meta property="og:title" content="Valima Invitation of Muhammad Basim Malik">
 <meta property="og:description" content="You are warmly invited to celebrate the Valima of Muhammad Basim Malik. Tap to open the invitation and view the event details.">
-<meta property="og:image" content="https://basimmalik.github.io/valima/assets/whatsapp-thumbnail.webp">
-<meta property="og:image:secure_url" content="https://basimmalik.github.io/valima/assets/whatsapp-thumbnail.webp">
+<meta property="og:image" content="https://basimmalik.github.io/valima/assets/whatsapp-thumbnail.webp?v=4">
+<meta property="og:image:secure_url" content="https://basimmalik.github.io/valima/assets/whatsapp-thumbnail.webp?v=4">
 <meta property="og:image:type" content="image/webp">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
@@ -18,7 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Valima Invitation of Muhammad Basim Malik">
 <meta name="twitter:description" content="You are warmly invited to celebrate the Valima of Muhammad Basim Malik.">
-<meta name="twitter:image" content="https://basimmalik.github.io/valima/assets/whatsapp-thumbnail.webp">
+<meta name="twitter:image" content="https://basimmalik.github.io/valima/assets/whatsapp-thumbnail.webp?v=4">
 <title>Valima Invitation of Muhammad Basim Malik</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#f7eddf}
@@ -31,10 +31,13 @@ video{display:block;height:100%;width:100%;object-fit:contain;background:#f7eddf
 .stage{touch-action:pan-x}
 #sound{top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right))}
 #play{top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left))}
-.tap-open,.venue-link{position:absolute;z-index:4;border:0;background:transparent;cursor:pointer}
-.tap-open{left:29%;top:45%;width:42%;height:12%}
-.venue-link{left:25%;bottom:8.5%;width:50%;height:9%}
-@media(min-aspect-ratio:9/16){video{width:auto;max-width:100%}.tap-open,.venue-link{width:min(50%,420px);left:50%;transform:translateX(-50%)}}
+.venue-link{position:absolute;z-index:4;border:0;background:transparent;cursor:pointer;left:25%;bottom:8.5%;width:50%;height:9%}
+/* Keep the mobile composition unchanged; constrain the portrait video on desktop browsers. */
+@media(min-width:700px){
+  .stage{display:flex;align-items:center;justify-content:center}
+  video{width:auto;height:100%;max-width:100vw;max-height:100dvh;min-width:0;min-height:0;object-fit:contain;flex:0 1 auto}
+  .venue-link{width:min(50%,420px);left:50%;transform:translateX(-50%)}
+}
 </style></head>
 <body><main class="stage" id="stage" aria-label="Valima invitation">
 <video id="invitation" playsinline preload="auto"><source src="assets/invitation.mp4" type="video/mp4">Your browser does not support video playback.</video>
@@ -43,27 +46,31 @@ video{display:block;height:100%;width:100%;object-fit:contain;background:#f7eddf
 <button class="control" id="sound" type="button" aria-label="Mute music">♪</button>
 <button class="control nav-control" id="back" type="button" aria-label="Previous invitation page">‹</button>
 <button class="control nav-control" id="next" type="button" aria-label="Next invitation page">›</button>
-<button class="tap-open" id="open" type="button" aria-label="Tap to open invitation"></button>
-<a class="venue-link" href="https://www.google.com/maps/dir/?api=1&destination=24.925115%2C67.114431" target="_blank" rel="noopener" aria-label="View The Continental Luxury Banquet on Google Maps"></a>
+<a class="venue-link" href="https://www.google.com/maps/dir/?api=1&destination=The+Continental+Luxury+Banquet%2C+Gulistan-e-Johar%2C+Karachi" target="_blank" rel="noopener" aria-label="View The Continental Luxury Banquet on Google Maps"></a>
 </main><script>
 const video=document.getElementById('invitation'),music=document.getElementById('music');
 const play=document.getElementById('play'),sound=document.getElementById('sound');let started=false;
 function start(){
   if(started)return;
   started=true;
-  // Start the video immediately in the tap gesture; do not wait for audio playback.
+  // Begin the invitation immediately; request soundtrack autoplay independently.
   const videoStart=video.play();
-  // Start soundtrack independently in the same user gesture.
   music.play().catch(()=>{});
   if(videoStart && typeof videoStart.catch==='function')videoStart.catch(()=>{});
 }
-document.getElementById('open').addEventListener('click',start);
+// Autoplay is attempted on load. Browsers that block sound can start it after the
+// visitor's first interaction; the video itself continues without waiting for audio.
+start();
+document.getElementById('stage').addEventListener('click',e=>{
+  if(e.target.closest('button,a'))return;
+  if(music.paused)music.play().catch(()=>{});
+},{passive:true});
 play.addEventListener('click',async()=>{if(!started)return start();if(video.paused){try{await video.play();if(music.paused)await music.play()}catch(e){}}else video.pause()});
 video.addEventListener('play',()=>{play.textContent='Ⅱ';play.setAttribute('aria-label','Pause invitation')});
 video.addEventListener('pause',()=>{play.textContent='▶';play.setAttribute('aria-label','Play invitation')});
 sound.addEventListener('click',async()=>{if(!started)await start();music.muted=!music.muted;sound.textContent=music.muted?'×':'♪';sound.setAttribute('aria-label',music.muted?'Unmute music':'Mute music')});
-// Navigation stops: TAP TO OPEN, Bismillah (9s), complete invitation (23s), couple names (28s), and final event details (34.5s).
-const pageTimes=[0.1,9,23,28,34.5];
+// Exact starts of the four complete invitation screens in the final video.
+const pageTimes=[6,21,26,33];
 let currentPage=0,navLock=false;
 function pageFromTime(){if(!Number.isFinite(video.currentTime))return currentPage;let p=0;for(let i=0;i<pageTimes.length;i++){if(video.currentTime>=pageTimes[i]-0.35)p=i;}return p;}
 function goPage(direction){if(!started)return;if(navLock)return;navLock=true;currentPage=pageFromTime();currentPage=Math.max(0,Math.min(pageTimes.length-1,currentPage+direction));video.currentTime=pageTimes[currentPage];if(video.paused)video.play().catch(()=>{});setTimeout(()=>{navLock=false},500);}
