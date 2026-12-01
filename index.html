@@ -91,6 +91,16 @@ stage.addEventListener('click',event=>{
 video.addEventListener('timeupdate',()=>{updateVenueLink();updateNavigation();});
 video.addEventListener('seeked',()=>{updateVenueLink();updateNavigation();});
 video.addEventListener('loadedmetadata',()=>{updateVenueLink();updateNavigation();});
+// Hold the final decoded video frame after playback ends. This prevents the
+// browser from clearing the video surface, so the complete final card (including
+// the bride's name) remains visible instead of flashing or going blank.
+video.addEventListener('ended',()=>{
+  video.pause();
+  const holdTime=Math.max(0,video.duration-0.12);
+  try{video.currentTime=holdTime;}catch(error){}
+  updateVenueLink();
+  updateNavigation();
+});
 // Verified against the supplied 35.37-second MP4 frame-by-frame:
 // Bismillah animation begins ~3s; Mr & Mrs title animation ~15s;
 // groom & bride names begin ~25s; final event card begins ~29s.
